@@ -480,5 +480,32 @@ namespace RestaurantBookingAPI.Services
 
             return await _bookingRepository.CancelAsync(bookingId);
         }
+
+
+
+        public async Task<Booking?> CompleteBookingByOwnerAsync(
+            int bookingId,
+            int ownerId)
+        {
+            _logger.LogInformation(
+                "Completing booking. BookingId: {BookingId}, OwnerId: {OwnerId}",
+                bookingId,
+                ownerId);
+
+            var completedBooking = await _bookingRepository
+                .CompleteAsync(bookingId, ownerId);
+
+            if (completedBooking == null)
+            {
+                throw new NotFoundException("Booking not found.");
+            }
+
+            _logger.LogInformation(
+                "Booking completed successfully. BookingId: {BookingId}",
+                completedBooking.Id);
+
+            return completedBooking;
+        }
+
     }
 }

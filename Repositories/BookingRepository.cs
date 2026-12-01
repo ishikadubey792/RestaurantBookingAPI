@@ -156,6 +156,34 @@ namespace RestaurantBookingAPI.Repositories
         }
 
 
+
+        public async Task<Booking?> CompleteAsync(int bookingId, int ownerUserId)
+        {
+            try
+            {
+                var bookings = await _context.Bookings
+                    .FromSqlInterpolated($"""
+                        EXEC dbo.CompleteBooking
+                        @Id = {bookingId},
+                        @OwnerUserId = {ownerUserId}
+                     """)
+                    .AsNoTracking()
+                    .ToListAsync();
+
+                return bookings.FirstOrDefault();
+            }
+            catch (SqlException ex) when (ex.Number == 50036)
+            {
+                throw new NotFoundException(ex.Message);
+            }
+            catch (SqlException ex) when (ex.Number == 50037)
+            {
+                throw new BadRequestException(ex.Message);
+            }
+        }
+
+
+
         public async Task<bool> DeleteAsync(int id)
         {
             var result = await _context.Database

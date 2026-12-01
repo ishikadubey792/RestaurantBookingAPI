@@ -36,7 +36,6 @@ namespace RestaurantBookingAPI.IServices
         // Only the customer who owns the booking can cancel it.
         Task<bool> CancelAsync(int id, int customerId);
 
-
         // Deletes an existing booking.
         // Only the customer who owns the booking can delete it.
         Task<bool> DeleteAsync(int id, int customerId);
@@ -67,5 +66,9 @@ namespace RestaurantBookingAPI.IServices
 
         // Cancels a booking belonging to a restaurant owned by the authenticated owner.
         Task<bool> CancelBookingByOwnerAsync(int bookingId, int ownerId);
+
+        // Completes a confirmed booking belonging to the authenticated restaurant owner.
+        Task<Booking?> CompleteBookingByOwnerAsync(int bookingId, int ownerId);
+
     }
 }

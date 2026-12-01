@@ -42,6 +42,9 @@ namespace RestaurantBookingAPI.Data
 
         public DbSet<UserLegalAcceptance> UserLegalAcceptances { get; set; }
 
+
+        public DbSet<RestaurantReview> RestaurantReviews { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Restaurant>()

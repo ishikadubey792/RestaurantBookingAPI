@@ -444,5 +444,41 @@ namespace RestaurantBookingAPI.Controllers
                 new { id, status = "Cancelled" }
             );
         }
+
+
+
+
+        // POST: api/bookings/1/complete
+        // Marks a confirmed booking as completed after dining.
+        // Only the authenticated owner of the restaurant can perform this action.
+        [HttpPost("{id}/complete")]
+        [Authorize(Roles = "RestaurantOwner")]
+        public async Task<IActionResult> CompleteBooking(int id)
+        {
+            var ownerId = GetCurrentOwnerId();
+
+            if (ownerId == null)
+            {
+                return Unauthorized();
+            }
+
+            var completedBooking = await _service
+                .CompleteBookingByOwnerAsync(id, ownerId.Value);
+
+            if (completedBooking == null)
+            {
+                return ApiResponseHelper.NotFound(
+                    this,
+                    "Booking not found."
+                );
+            }
+
+            return ApiResponseHelper.Ok(
+                this,
+                "Booking completed successfully.",
+                completedBooking
+            );
+        }
+
     }
 }

@@ -29,6 +29,8 @@ namespace RestaurantBookingAPI.IRepository
 
         Task<bool> CancelAsync(int id);
 
+        Task<Booking?> CompleteAsync(int bookingId, int ownerUserId);
+
         Task<bool> DeleteAsync(int id);
 
         Task<List<OwnerRestaurantBooking>>
