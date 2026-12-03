@@ -66,6 +66,9 @@ namespace RestaurantBookingAPI
                 IUserLegalAcceptanceRepository,
                 UserLegalAcceptanceRepository>();
 
+
+            builder.Services.AddScoped<IRestaurantReviewRepository,RestaurantReviewRepository>();
+
             // Service registrations
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IRestaurantService, RestaurantService>();
@@ -116,6 +119,9 @@ namespace RestaurantBookingAPI
 
             // Restaurant Media Service
             builder.Services.AddScoped<IRestaurantMediaService, RestaurantMediaService>();
+
+            builder.Services.AddScoped<IRestaurantReviewService,RestaurantReviewService>();
+
 
             // JWT Authentication
             var jwtKey = builder.Configuration["Jwt:Key"]

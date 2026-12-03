@@ -3,19 +3,25 @@ namespace RestaurantBookingAPI.Models
 {
     public class RestaurantReview
     {
-        public int Id { get; set; } // Unique identifier for each review.
+        public int Id { get; set; }
 
-        public int RestaurantId { get; set; } // Review ko specific restaurant se link karne ke liye.
+        // Restaurant receiving the review
+        public int RestaurantId { get; set; }
 
-        public int UserId { get; set; }// Review ko submit karne wale user ko identify karne ke liye.
+        // Customer who submitted the review
+        public int CustomerId { get; set; }
 
-        public int BookingId { get; set; } // Review ko actual completed booking se link karne ke liye.
+        // Actual completed booking associated with review
+        public int BookingId { get; set; }
 
-        public int Rating { get; set; } // 1–5 stars.
+        // Rating between 1 and 5
+        public int Rating { get; set; }
 
-        public string Comment { get; set; } = string.Empty; // User feedback and review content.
+        // Customer feedback
+        public string Comment { get; set; } = string.Empty;
 
-        public string Status { get; set; } = "Published"; // Moderation and visibility control.
+        // Published, Pending, Hidden
+        public string Status { get; set; } = "Published";
 
         public DateTime CreatedAt { get; set; }
 
@@ -24,7 +30,7 @@ namespace RestaurantBookingAPI.Models
         // Navigation properties
         public Restaurant? Restaurant { get; set; }
 
-        public User? User { get; set; }
+        public Customer? Customer { get; set; }
 
         public Booking? Booking { get; set; }
     }

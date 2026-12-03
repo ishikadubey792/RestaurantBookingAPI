@@ -225,7 +225,64 @@ namespace RestaurantBookingAPI.Data
                 .IsUnique();
 
 
-            
+
+            // Restaurant Review configuration
+            modelBuilder.Entity<RestaurantReview>()
+                .ToTable("RestaurantReviews", table =>
+                {
+                    table.HasCheckConstraint(
+                        "CK_RestaurantReviews_Rating",
+                        "[Rating] >= 1 AND [Rating] <= 5");
+
+                    table.HasCheckConstraint(
+                        "CK_RestaurantReviews_Status",
+                        "[Status] IN ('Published', 'Pending', 'Hidden')");
+                });
+
+            // Review → Restaurant
+            modelBuilder.Entity<RestaurantReview>()
+                .HasOne(r => r.Restaurant)
+                .WithMany()
+                .HasForeignKey(r => r.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Review → Customer
+            modelBuilder.Entity<RestaurantReview>()
+                .HasOne(r => r.Customer)
+                .WithMany()
+                .HasForeignKey(r => r.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Review → Booking
+            modelBuilder.Entity<RestaurantReview>()
+                .HasOne(r => r.Booking)
+                .WithMany()
+                .HasForeignKey(r => r.BookingId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // One booking can have only one review
+            modelBuilder.Entity<RestaurantReview>()
+                .HasIndex(r => r.BookingId)
+                .IsUnique();
+
+            // Comment configuration
+            modelBuilder.Entity<RestaurantReview>()
+                .Property(r => r.Comment)
+                .HasMaxLength(1000)
+                .IsRequired();
+
+            // Status configuration
+            modelBuilder.Entity<RestaurantReview>()
+                .Property(r => r.Status)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            // CreatedAt is mandatory
+            modelBuilder.Entity<RestaurantReview>()
+                .Property(r => r.CreatedAt)
+                .IsRequired();
+
+
         }
 
 
