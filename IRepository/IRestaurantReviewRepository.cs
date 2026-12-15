@@ -12,5 +12,16 @@ namespace RestaurantBookingAPI.IRepository
 
         Task<List<RestaurantReview>> GetByRestaurantIdAsync(
             int restaurantId);
+
+        Task<RestaurantReviewSummary> GetSummaryByRestaurantIdAsync(int restaurantId);
+
+        Task<List<RestaurantReview>> GetAllByRestaurantIdAsync(
+            int restaurantId
+        );
+
+        Task<bool> UpdateStatusAsync(
+            int reviewId,
+            string status
+        );
     }
 }

@@ -45,6 +45,8 @@ namespace RestaurantBookingAPI.Data
 
         public DbSet<RestaurantReview> RestaurantReviews { get; set; }
 
+        public DbSet<RestaurantReviewReply> RestaurantReviewReplies { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Restaurant>()
@@ -281,6 +283,43 @@ namespace RestaurantBookingAPI.Data
             modelBuilder.Entity<RestaurantReview>()
                 .Property(r => r.CreatedAt)
                 .IsRequired();
+
+
+
+
+            // Restaurant Review Reply configuration
+            modelBuilder.Entity<RestaurantReviewReply>()
+                .ToTable("RestaurantReviewReplies");
+
+            // Reply → Review (One-to-One)
+            modelBuilder.Entity<RestaurantReviewReply>()
+                .HasOne(r => r.Review)
+                .WithOne(r => r.OwnerReply)
+                .HasForeignKey<RestaurantReviewReply>(r => r.ReviewId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Reply → Owner (User)
+            modelBuilder.Entity<RestaurantReviewReply>()
+                .HasOne(r => r.Owner)
+                .WithMany()
+                .HasForeignKey(r => r.OwnerUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // One review can have only one owner reply.
+            modelBuilder.Entity<RestaurantReviewReply>()
+                .HasIndex(r => r.ReviewId)
+                .IsUnique();
+
+            // Reply configuration
+            modelBuilder.Entity<RestaurantReviewReply>()
+                .Property(r => r.Reply)
+                .HasMaxLength(1000)
+                .IsRequired();
+
+            modelBuilder.Entity<RestaurantReviewReply>()
+                .Property(r => r.CreatedAt)
+                .IsRequired();
+
 
 
         }

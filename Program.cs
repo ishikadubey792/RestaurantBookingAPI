@@ -61,6 +61,9 @@ namespace RestaurantBookingAPI
             // Legal Documents
             builder.Services.AddScoped<ILegalDocumentRepository, LegalDocumentRepository>();
 
+
+            // review reply repository
+            builder.Services.AddScoped<IRestaurantReviewReplyRepository,RestaurantReviewReplyRepository>();
             // User Legal Acceptances
             builder.Services.AddScoped<
                 IUserLegalAcceptanceRepository,
@@ -121,6 +124,9 @@ namespace RestaurantBookingAPI
             builder.Services.AddScoped<IRestaurantMediaService, RestaurantMediaService>();
 
             builder.Services.AddScoped<IRestaurantReviewService,RestaurantReviewService>();
+
+            // Restaurant Review Reply Service
+            builder.Services.AddScoped<IRestaurantReviewReplyService,RestaurantReviewReplyService>();
 
 
             // JWT Authentication

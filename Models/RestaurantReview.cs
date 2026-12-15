@@ -33,5 +33,7 @@ namespace RestaurantBookingAPI.Models
         public Customer? Customer { get; set; }
 
         public Booking? Booking { get; set; }
+
+        public RestaurantReviewReply? OwnerReply { get; set; }
     }
 }

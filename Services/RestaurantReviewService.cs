@@ -15,20 +15,24 @@ namespace RestaurantBookingAPI.Services
         private readonly IRestaurantTableRepository _tableRepository;
         private readonly ILogger<RestaurantReviewService> _logger;
 
+        private readonly IRestaurantRepository _restaurantRepository;
+
         public RestaurantReviewService(
             IRestaurantReviewRepository reviewRepository,
             IBookingRepository bookingRepository,
             IRestaurantTableRepository tableRepository,
-            ILogger<RestaurantReviewService> logger)
+            ILogger<RestaurantReviewService> logger,
+            IRestaurantRepository restaurantRepository)
         {
             _reviewRepository = reviewRepository;
             _bookingRepository = bookingRepository;
             _tableRepository = tableRepository;
             _logger = logger;
+            _restaurantRepository = restaurantRepository;
         }
 
         // Creates a verified review for a completed booking.
-        public async Task<RestaurantReview> CreateAsync(
+        public async Task<RestaurantReviewResponse> CreateAsync(
             CreateRestaurantReviewRequest request,
             int customerId)
         {
@@ -99,7 +103,7 @@ namespace RestaurantBookingAPI.Services
                     "A review has already been submitted for this booking.");
             }
 
-            // 7. Retrieve the table to determine its restaurant.
+            // 7. Retrieve table to determine its restaurant.
             var table = await _tableRepository
                 .GetByIdAsync(booking.RestaurantTableId);
 
@@ -130,7 +134,15 @@ namespace RestaurantBookingAPI.Services
                     "Review created successfully. ReviewId: {ReviewId}",
                     createdReview.Id);
 
-                return createdReview;
+                // 9. Return only required response properties.
+                return new RestaurantReviewResponse
+                {
+                    Id = createdReview.Id,
+                    RestaurantId = createdReview.RestaurantId,
+                    Rating = createdReview.Rating,
+                    Comment = createdReview.Comment,
+                    CreatedAt = createdReview.CreatedAt
+                };
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sqlEx &&
@@ -143,19 +155,80 @@ namespace RestaurantBookingAPI.Services
             }
         }
 
-        // Retrieves published reviews for a restaurant.
-        public async Task<List<RestaurantReview>> GetByRestaurantIdAsync(
-            int restaurantId)
+        // Get all published reviews for a restaurant.
+        public async Task<List<RestaurantReviewResponse>>
+    GetByRestaurantIdAsync(int restaurantId)
         {
             var reviews = await _reviewRepository
                 .GetByRestaurantIdAsync(restaurantId);
 
-            return reviews
-                .Where(r => string.Equals(
-                    r.Status,
-                    "Published",
-                    StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            return reviews.Select(r => new RestaurantReviewResponse
+            {
+                Id = r.Id,
+                RestaurantId = r.RestaurantId,
+                Rating = r.Rating,
+                Comment = r.Comment,
+                CreatedAt = r.CreatedAt,
+
+                OwnerReply = r.OwnerReply == null
+                    ? null
+                    : new RestaurantReviewReplyPublicResponse
+                    {
+                        Reply = r.OwnerReply.Reply,
+                        CreatedAt = r.OwnerReply.CreatedAt,
+                        UpdatedAt = r.OwnerReply.UpdatedAt
+                    }
+
+            }).ToList();
         }
+
+        // Get the rating summary for a restaurant.
+        public async Task<RestaurantReviewSummary>
+            GetSummaryByRestaurantIdAsync(int restaurantId)
+        {
+            var summary = await _reviewRepository
+                .GetSummaryByRestaurantIdAsync(restaurantId);
+
+            return summary;
+        }
+
+
+
+
+        // Get all reviews for a restaurant owned by the authenticated owner.
+        public async Task<List<RestaurantReviewModerationResponse>>
+            GetOwnerReviewsAsync(int restaurantId, int ownerUserId)
+        {
+            if (restaurantId <= 0)
+            {
+                throw new BadRequestException("Invalid restaurant ID.");
+            }
+
+            // Verify restaurant ownership.
+            var restaurant = await _restaurantRepository
+                .GetByIdAndOwnerIdAsync(restaurantId, ownerUserId);
+
+            if (restaurant == null)
+            {
+                throw new NotFoundException(
+                    "Restaurant not found or you do not have permission to access it.");
+            }
+
+            // Fetch all reviews, including Pending and Hidden.
+            var reviews = await _reviewRepository
+                .GetAllByRestaurantIdAsync(restaurantId);
+
+            return reviews.Select(r => new RestaurantReviewModerationResponse
+            {
+                Id = r.Id,
+                RestaurantId = r.RestaurantId,
+                Rating = r.Rating,
+                Comment = r.Comment,
+                Status = r.Status,
+                CreatedAt = r.CreatedAt,
+                UpdatedAt = r.UpdatedAt
+            }).ToList();
+        }
+
     }
 }

@@ -184,15 +184,27 @@ namespace RestaurantBookingAPI.Repositories
 
 
 
+
         public async Task<bool> DeleteAsync(int id)
         {
-            var result = await _context.Database
-                .SqlQueryRaw<bool>(
-                    "EXEC dbo.DeleteBooking @Id = {0}", id)
-                .ToListAsync();
+            try
+            {
+                var result = await _context.Database
+                    .SqlQueryRaw<bool>(
+                        "EXEC dbo.DeleteBooking @Id = {0}", id)
+                    .ToListAsync();
 
-            return result.FirstOrDefault();
+                return result.FirstOrDefault();
+            }
+            catch (SqlException ex)
+                when (ex.Number == 50001 ||
+                      ex.Number == 50038 ||
+                      ex.Number == 50039)
+            {
+                throw new BadRequestException(ex.Message);
+            }
         }
+
 
 
         public async Task<List<OwnerRestaurantBooking>> GetBookingsByRestaurantOwnerAsync(

@@ -374,19 +374,33 @@ namespace RestaurantBookingAPI.Services
             return await _bookingRepository.CancelAsync(id);
         }
 
+
         // Deletes a booking only if it belongs to the authenticated customer.
+
         public async Task<bool> DeleteAsync(int id, int customerId)
         {
             var booking = await _bookingRepository.GetByIdAsync(id);
 
-            // Verify ownership before deletion.
+            // Verify booking ownership.
             if (booking == null || booking.CustomerId != customerId)
             {
                 return false;
             }
 
+            // Completed bookings cannot be deleted.
+            if (string.Equals(
+                booking.Status,
+                "Completed",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                throw new BadRequestException(
+                    "A completed booking cannot be deleted.");
+            }
+
             return await _bookingRepository.DeleteAsync(id);
         }
+
+
 
         // Retrieves bookings belonging to restaurants owned by a specific RestaurantOwner with optional filters.
         public async Task<List<OwnerRestaurantBooking>>
