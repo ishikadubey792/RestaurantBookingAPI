@@ -46,6 +46,7 @@ namespace RestaurantBookingAPI.Repositories
             return await _context.RestaurantReviews
                 .AsNoTracking()
                 .Include(r => r.OwnerReply)
+                .Include(r => r.Customer)
                 .Where(r =>
                     r.RestaurantId == restaurantId &&
                     r.Status == "Published")

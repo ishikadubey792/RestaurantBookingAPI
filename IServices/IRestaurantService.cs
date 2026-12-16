@@ -4,7 +4,7 @@ namespace RestaurantBookingAPI.IServices
 {
     public interface IRestaurantService
     {
-        Task<List<Restaurant>> GetAllAsync();
+        Task<List<RestaurantListResponse>> GetAllAsync();
 
         Task<Restaurant?> GetByIdAsync(int id);
 

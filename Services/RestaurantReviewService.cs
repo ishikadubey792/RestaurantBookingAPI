@@ -166,18 +166,21 @@ namespace RestaurantBookingAPI.Services
             {
                 Id = r.Id,
                 RestaurantId = r.RestaurantId,
+
+                CustomerName = r.Customer?.Name,
+
                 Rating = r.Rating,
                 Comment = r.Comment,
                 CreatedAt = r.CreatedAt,
 
                 OwnerReply = r.OwnerReply == null
-                    ? null
-                    : new RestaurantReviewReplyPublicResponse
-                    {
-                        Reply = r.OwnerReply.Reply,
-                        CreatedAt = r.OwnerReply.CreatedAt,
-                        UpdatedAt = r.OwnerReply.UpdatedAt
-                    }
+        ? null
+        : new RestaurantReviewReplyPublicResponse
+        {
+            Reply = r.OwnerReply.Reply,
+            CreatedAt = r.OwnerReply.CreatedAt,
+            UpdatedAt = r.OwnerReply.UpdatedAt
+        }
 
             }).ToList();
         }

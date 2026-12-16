@@ -1,18 +1,18 @@
-﻿
-namespace RestaurantBookingAPI.Models
+﻿using RestaurantBookingAPI.Models;
+
+public class RestaurantReviewResponse
 {
-    public class RestaurantReviewResponse
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        public int RestaurantId { get; set; }
+    public int RestaurantId { get; set; }
 
-        public int Rating { get; set; }
+    public string? CustomerName { get; set; }
 
-        public string Comment { get; set; } = string.Empty;
+    public int Rating { get; set; }
 
-        public DateTime CreatedAt { get; set; }
+    public string Comment { get; set; } = string.Empty;
 
-        public RestaurantReviewReplyPublicResponse? OwnerReply { get; set; }
-    }
+    public DateTime CreatedAt { get; set; }
+
+    public RestaurantReviewReplyPublicResponse? OwnerReply { get; set; }
 }

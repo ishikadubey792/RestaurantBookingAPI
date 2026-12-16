@@ -19,7 +19,7 @@ namespace RestaurantBookingAPI.Services
             _validator = validator;
         }
 
-        public async Task<List<Restaurant>> GetAllAsync()
+        public async Task<List<RestaurantListResponse>> GetAllAsync()
         {
             return await _repository.GetAllAsync();
         }

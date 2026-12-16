@@ -16,10 +16,11 @@ namespace RestaurantBookingAPI.Repositories
             _context = context;
         }
 
-        public async Task<List<Restaurant>> GetAllAsync()
+        public async Task<List<RestaurantListResponse>> GetAllAsync()
         {
-            return await _context.Restaurants
-                .FromSqlRaw("EXEC GetAllRestaurants")
+            return await _context.Database
+                .SqlQueryRaw<RestaurantListResponse>(
+                    "EXEC dbo.GetAllRestaurants")
                 .ToListAsync();
         }
 
