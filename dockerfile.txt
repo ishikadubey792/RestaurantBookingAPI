@@ -4,30 +4,30 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 
-# Copy all backend source files
+# Copy backend source code
 COPY . .
 
-# Restore all project dependencies
-RUN dotnet restore "Dinevia.API/Dinevia.API.csproj"
+# Restore project dependencies
+RUN dotnet restore "RestaurantBookingAPI.csproj"
 
-# Publish the API in Release mode
-RUN dotnet publish "Dinevia.API/Dinevia.API.csproj" \
+# Publish the API
+RUN dotnet publish "RestaurantBookingAPI.csproj" \
     -c Release \
     -o /app/publish \
     /p:UseAppHost=false
 
-# Use the smaller ASP.NET runtime image
+# Use ASP.NET runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 WORKDIR /app
 
-# Copy published application files
+# Copy published application
 COPY --from=build /app/publish .
 
-# Configure the application port
+# Configure Render application port
 ENV ASPNETCORE_URLS=http://+:10000
 
 EXPOSE 10000
 
 # Start the API
-ENTRYPOINT ["dotnet", "Dinevia.API.dll"]
+ENTRYPOINT ["dotnet", "RestaurantBookingAPI.dll"]
