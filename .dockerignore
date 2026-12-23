@@ -1,0 +1,11 @@
+﻿# Ignore local build files
+**/bin/
+**/obj/
+
+# Ignore version control files
+.git/
+.gitignore
+
+# Ignore local development settings
+.vs/
+.vscode/
