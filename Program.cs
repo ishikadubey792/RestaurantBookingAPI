@@ -21,6 +21,16 @@ namespace RestaurantBookingAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // Read the OpenRouter API key from the application's configuration.
+            // The key is stored securely in .NET User Secrets during development.
+            var openRouterApiKey = builder.Configuration["OpenRouter:ApiKey"];
+
+            // Check whether the API key is configured without exposing its actual value.
+            // This helps verify that the application can access the API key securely.
+            Console.WriteLine(
+                $"OpenRouter API Key Configured: {!string.IsNullOrWhiteSpace(openRouterApiKey)}"
+            );
+
 
             // Configure maximum HTTP request body size for image uploads.
             builder.WebHost.ConfigureKestrel(options =>
@@ -200,6 +210,11 @@ namespace RestaurantBookingAPI
             });
 
             builder.Services.AddHostedService<UserInactivityService>();
+
+
+            // Register OpenRouter AI service with the dependency injection container.
+            // HttpClient is managed by IHttpClientFactory.
+            builder.Services.AddHttpClient<IOpenRouterAIService, OpenRouterAIService>();
 
             var app = builder.Build();
 
