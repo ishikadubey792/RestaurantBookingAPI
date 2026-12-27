@@ -239,6 +239,10 @@ namespace RestaurantBookingAPI
 
             app.UseMiddleware<UserActivityMiddleware>();
 
+            // Lightweight liveness check for Render health probes (no auth or DB dependency).
+            app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
+                .AllowAnonymous();
+
             app.MapControllers();
 
             app.Run();

@@ -6,6 +6,22 @@
 .git/
 .gitignore
 
-# Ignore local development settings
+# Ignore local development settings and secrets
 .vs/
 .vscode/
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+appsettings.json
+secrets.json
+*.user
+*.suo
+*.log
+TestResults/
+Properties/launchSettings.json
+
+# Ignore deployment metadata and docs not needed in image
+render.yaml
+README.md
+*.http
