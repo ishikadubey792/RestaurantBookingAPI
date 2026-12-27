@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using RestaurantBookingAPI.Exceptions;
 using RestaurantBookingAPI.IServices;
-using SixLabors.ImageSharp;
+using SkiaSharp;
 
 namespace RestaurantBookingAPI.Services
 {
@@ -235,39 +235,39 @@ namespace RestaurantBookingAPI.Services
 
             try
             {
-                await using var stream = image.OpenReadStream();
+                await using var sourceStream = image.OpenReadStream();
+                using var memoryStream = new MemoryStream();
+                await sourceStream.CopyToAsync(memoryStream);
+                memoryStream.Position = 0;
 
-                // Detect the actual image format instead of trusting the extension.
-                var format = await Image.DetectFormatAsync(stream);
+                // Detect the actual image format and read dimensions without full decoding.
+                using var codec = SKCodec.Create(memoryStream);
 
-                if (format == null)
+                if (codec == null)
                     return null;
+
+                var format = codec.EncodedFormat;
 
                 // Verify that the detected image format matches the extension.
                 bool validFormat =
-                    (format.Name.Equals("JPEG", StringComparison.OrdinalIgnoreCase)
+                    (format == SKEncodedImageFormat.Jpeg
                         && extension is ".jpg" or ".jpeg") ||
-                    (format.Name.Equals("PNG", StringComparison.OrdinalIgnoreCase)
+                    (format == SKEncodedImageFormat.Png
                         && extension == ".png") ||
-                    (format.Name.Equals("WEBP", StringComparison.OrdinalIgnoreCase)
+                    (format == SKEncodedImageFormat.Webp
                         && extension == ".webp");
 
                 if (!validFormat)
                     return null;
 
-                // Reset the stream before reading image dimensions.
-                stream.Position = 0;
+                var imageInfo = codec.Info;
 
-                // Identify image dimensions before fully decoding the image.
-                var imageInfo = await Image.IdentifyAsync(stream);
-
-                if (imageInfo == null)
-                    return null;
-
-                // Reject images with excessive width or height.
+                // Reject images with invalid or excessive width or height.
                 const int maxDimension = 8000;
 
-                if (imageInfo.Width > maxDimension ||
+                if (imageInfo.Width <= 0 ||
+                    imageInfo.Height <= 0 ||
+                    imageInfo.Width > maxDimension ||
                     imageInfo.Height > maxDimension)
                 {
                     return null;
@@ -282,24 +282,29 @@ namespace RestaurantBookingAPI.Services
                 if (totalPixels > maxPixels)
                     return null;
 
-                // Reset the stream before performing full image decoding.
-                stream.Position = 0;
-
                 // Fully decode the image to reject malformed or corrupted files.
-                using var decodedImage = await Image.LoadAsync(stream);
+                var decodeInfo = new SKImageInfo(
+                    imageInfo.Width,
+                    imageInfo.Height,
+                    SKColorType.Rgba8888,
+                    SKAlphaType.Premul);
+
+                using var bitmap = new SKBitmap(decodeInfo);
+                var decodeResult = codec.GetPixels(decodeInfo, bitmap.GetPixels());
+
+                if (decodeResult != SKCodecResult.Success)
+                {
+                    return null;
+                }
 
                 // Return the validated extension.
                 return extension;
             }
-            catch (UnknownImageFormatException)
-            {
-                return null;
-            }
-            catch (InvalidImageContentException)
-            {
-                return null;
-            }
             catch (NotSupportedException)
+            {
+                return null;
+            }
+            catch (ArgumentException)
             {
                 return null;
             }
