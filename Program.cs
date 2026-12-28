@@ -167,13 +167,39 @@ namespace RestaurantBookingAPI
 
             builder.Services.AddAuthorization();
 
-            // CORS Configuration for Angular Frontend
+            // CORS Configuration for Angular Frontend (local + configured production origins)
+            var configuredOrigins = new List<string> { "http://localhost:4200" };
+            var corsOriginsRaw = builder.Configuration["Cors:AllowedOrigins"];
+            if (!string.IsNullOrWhiteSpace(corsOriginsRaw))
+            {
+                configuredOrigins.AddRange(
+                    corsOriginsRaw
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .Select(origin => origin.TrimEnd('/'))
+                        .Where(origin => !string.IsNullOrWhiteSpace(origin)));
+            }
+
+            var corsOriginsSection = builder.Configuration
+                .GetSection("Cors:AllowedOrigins")
+                .Get<string[]>();
+            if (corsOriginsSection != null)
+            {
+                configuredOrigins.AddRange(
+                    corsOriginsSection
+                        .Select(origin => origin.Trim().TrimEnd('/'))
+                        .Where(origin => !string.IsNullOrWhiteSpace(origin)));
+            }
+
+            var allowedOrigins = configuredOrigins
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AngularDevelopment", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:4200")
+                        .WithOrigins(allowedOrigins)
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
@@ -225,9 +251,8 @@ namespace RestaurantBookingAPI
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+                app.UseHttpsRedirection();
             }
-
-            app.UseHttpsRedirection();
 
             app.UseStaticFiles();
 
@@ -239,7 +264,14 @@ namespace RestaurantBookingAPI
 
             app.UseMiddleware<UserActivityMiddleware>();
 
-            // Lightweight liveness check for Render health probes (no auth or DB dependency).
+            // Lightweight root and liveness checks for Render probes and browser checks (no auth or DB dependency).
+            app.MapMethods("/", new[] { "GET", "HEAD" }, () => Results.Ok(new
+            {
+                service = "RestaurantBookingAPI",
+                status = "running",
+                health = "/health"
+            })).AllowAnonymous();
+
             app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
                 .AllowAnonymous();
 

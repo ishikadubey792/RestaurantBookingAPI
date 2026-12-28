@@ -117,6 +117,10 @@ namespace RestaurantBookingAPI.Data
                  .ToTable("Payments");
 
             modelBuilder.Entity<Payment>()
+                .Property(p => p.Amount)
+                .HasPrecision(10, 2);
+
+            modelBuilder.Entity<Payment>()
                 .HasOne(p => p.Booking)
                 .WithMany()
                 .HasForeignKey(p => p.BookingId)

@@ -43,3 +43,7 @@ services:
       # OpenRouter API key for AI review analysis (configure in Render Dashboard).
       - key: OpenRouter__ApiKey
         sync: false
+
+      # Comma-separated deployed frontend URLs for CORS (e.g. https://your-app.vercel.app).
+      - key: Cors__AllowedOrigins
+        sync: false
