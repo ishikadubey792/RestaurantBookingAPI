@@ -76,5 +76,33 @@ namespace RestaurantBookingAPI.Controllers
                 response = analysis
             });
         }
+
+        // Generates a combined AI summary of multiple restaurant reviews.
+        [HttpPost("summarize-reviews")]
+        public async Task<IActionResult> SummarizeReviews(
+            [FromBody] ReviewSummaryRequest request,
+            CancellationToken cancellationToken)
+        {
+            // Validate the incoming review collection.
+            if (request.Reviews == null || request.Reviews.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    message = "At least one review is required."
+                });
+            }
+
+            // Generate a combined summary using the AI service.
+            var summary = await _openRouterAIService.SummarizeReviewsAsync(
+                request.Reviews,
+                cancellationToken);
+
+            // Return the structured AI summary.
+            return Ok(new
+            {
+                success = true,
+                response = summary
+            });
+        }
     }
 }

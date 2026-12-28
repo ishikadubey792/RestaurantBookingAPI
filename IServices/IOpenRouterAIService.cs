@@ -1,4 +1,5 @@
 ﻿using RestaurantBookingAPI.DTOs.AI;
+using System.Collections.Generic;
 
 namespace RestaurantBookingAPI.IServices
 {
@@ -23,6 +24,14 @@ namespace RestaurantBookingAPI.IServices
         // The AI-generated JSON response will be converted into ReviewAIAnalysisResponse DTO.
         Task<ReviewAIAnalysisResponse> AnalyzeReviewAsync(
             string review,
+            CancellationToken cancellationToken = default
+        );
+
+
+
+        // Generates an AI-powered summary of multiple restaurant reviews.
+        Task<ReviewSummaryResponse> SummarizeReviewsAsync(
+            IReadOnlyCollection<string> reviews,
             CancellationToken cancellationToken = default
         );
     }
