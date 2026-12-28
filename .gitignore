@@ -27,3 +27,4 @@ secrets.json
 # Logs and temporary files
 *.log
 TestResults/
+

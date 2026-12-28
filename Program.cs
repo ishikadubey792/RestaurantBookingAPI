@@ -167,8 +167,10 @@ namespace RestaurantBookingAPI
 
             builder.Services.AddAuthorization();
 
-            // CORS Configuration for Angular Frontend (local + configured production origins)
-            var configuredOrigins = new List<string> { "http://localhost:4200" };
+            // CORS Configuration: environment-specific origins
+            // Production (Render): https://dinevia.vercel.app (or Cors__AllowedOrigins env var)
+            // Development (local): http://localhost:3000
+            var configuredOrigins = new List<string>();
             var corsOriginsRaw = builder.Configuration["Cors:AllowedOrigins"];
             if (!string.IsNullOrWhiteSpace(corsOriginsRaw))
             {
@@ -188,6 +190,14 @@ namespace RestaurantBookingAPI
                     corsOriginsSection
                         .Select(origin => origin.Trim().TrimEnd('/'))
                         .Where(origin => !string.IsNullOrWhiteSpace(origin)));
+            }
+
+            if (configuredOrigins.Count == 0)
+            {
+                configuredOrigins.Add(
+                    builder.Environment.IsDevelopment()
+                        ? "http://localhost:3000"
+                        : "https://dinevia.vercel.app");
             }
 
             var allowedOrigins = configuredOrigins

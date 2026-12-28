@@ -44,6 +44,6 @@ services:
       - key: OpenRouter__ApiKey
         sync: false
 
-      # Comma-separated deployed frontend URLs for CORS (e.g. https://your-app.vercel.app).
+      # Deployed frontend URL(s) allowed by CORS in production (comma-separated if multiple).
       - key: Cors__AllowedOrigins
-        sync: false
+        value: https://dinevia.vercel.app
