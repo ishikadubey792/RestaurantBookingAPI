@@ -47,6 +47,13 @@ namespace RestaurantBookingAPI.Data
 
         public DbSet<RestaurantReviewReply> RestaurantReviewReplies { get; set; }
 
+
+        // Provides access to individual review AI analysis records.
+        public DbSet<ReviewAIAnalysis> ReviewAIAnalyses { get; set; }
+
+        // Provides access to restaurant-level AI insights and history.
+        public DbSet<RestaurantAIInsights> RestaurantAIInsights { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Restaurant>()
@@ -324,6 +331,129 @@ namespace RestaurantBookingAPI.Data
                 .Property(r => r.CreatedAt)
                 .IsRequired();
 
+
+            // Review AI Analysis configuration.
+            modelBuilder.Entity<ReviewAIAnalysis>()
+                .ToTable("ReviewAIAnalysis");
+
+            // Review AI Analysis → Restaurant Review (One-to-One).
+            modelBuilder.Entity<ReviewAIAnalysis>()
+                .HasOne(a => a.Review)
+                .WithOne()
+                .HasForeignKey<ReviewAIAnalysis>(a => a.ReviewId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Prevent multiple AI analysis records for one review.
+            modelBuilder.Entity<ReviewAIAnalysis>()
+                .HasIndex(a => a.ReviewId)
+                .IsUnique();
+
+
+
+            // Restaurant AI Insights configuration.
+            modelBuilder.Entity<RestaurantAIInsights>()
+                .ToTable("RestaurantAIInsights");
+
+            // Restaurant AI Insights → Restaurant (Many-to-One).
+            modelBuilder.Entity<RestaurantAIInsights>()
+                .HasOne(i => i.Restaurant)
+                .WithMany()
+                .HasForeignKey(i => i.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Improve restaurant-wise insights history retrieval.
+            modelBuilder.Entity<RestaurantAIInsights>()
+                .HasIndex(i => new { i.RestaurantId, i.CreatedAt })
+                .IsDescending(false, true)
+                .HasDatabaseName("IX_RestaurantAIInsights_RestaurantId_CreatedAt");
+
+
+            // Configure ReviewAIAnalysis properties.
+            modelBuilder.Entity<ReviewAIAnalysis>(entity =>
+            {
+                entity.Property(a => a.OverallSentiment)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(a => a.Summary)
+                    .HasMaxLength(500)
+                    .IsRequired();
+
+                entity.Property(a => a.FoodSentiment)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(a => a.ServiceSentiment)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(a => a.AmbienceSentiment)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(a => a.PricingSentiment)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(a => a.AspectEvidence)
+                    .HasColumnType("nvarchar(max)")
+                    .IsRequired();
+
+                entity.Property(a => a.OverallConfidence)
+                    .HasPrecision(5, 2)
+                    .IsRequired();
+
+                entity.Property(a => a.AspectConfidence)
+                    .HasColumnType("nvarchar(max)")
+                    .IsRequired();
+
+                entity.Property(a => a.CreatedAt)
+                    .HasColumnType("datetime2")
+                    .HasDefaultValueSql("SYSUTCDATETIME()")
+                    .IsRequired();
+            });
+
+
+
+            // Configure RestaurantAIInsights properties.
+            modelBuilder.Entity<RestaurantAIInsights>(entity =>
+            {
+                entity.Property(i => i.PositiveFeedback)
+                    .HasColumnType("nvarchar(max)")
+                    .IsRequired();
+
+                entity.Property(i => i.NegativeFeedback)
+                    .HasColumnType("nvarchar(max)")
+                    .IsRequired();
+
+                entity.Property(i => i.SourceReviewIds)
+                    .HasColumnType("nvarchar(max)")
+                    .IsRequired();
+
+                entity.Property(i => i.ReviewsAnalysed)
+                    .IsRequired();
+
+                entity.Property(i => i.AnalysisStatus)
+                    .HasMaxLength(20)
+                    .HasDefaultValue("Pending")
+                    .IsRequired();
+
+                entity.Property(i => i.AnalysisVersion)
+                    .HasDefaultValue(1)
+                    .IsRequired();
+
+                entity.Property(i => i.ModelName)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(i => i.CreatedAt)
+                    .HasColumnType("datetime2")
+                    .HasDefaultValueSql("SYSUTCDATETIME()")
+                    .IsRequired();
+
+                entity.Property(i => i.CompletedAt)
+                    .HasColumnType("datetime2");
+            });
 
 
         }

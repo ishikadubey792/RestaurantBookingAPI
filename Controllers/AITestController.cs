@@ -104,5 +104,34 @@ namespace RestaurantBookingAPI.Controllers
                 response = summary
             });
         }
+
+
+        // Analyses multiple reviews and returns positive and negative feedback insights.
+        [HttpPost("analyze-feedback-insights")]
+        public async Task<IActionResult> AnalyzeFeedbackInsights(
+            [FromBody] ReviewSummaryRequest request,
+            CancellationToken cancellationToken)
+        {
+            // Validate the incoming review collection.
+            if (request.Reviews == null || request.Reviews.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    message = "At least one review is required."
+                });
+            }
+
+            // Generate positive and negative feedback insights using AI.
+            var insights = await _openRouterAIService.AnalyzeFeedbackInsightsAsync(
+                request.Reviews,
+                cancellationToken);
+
+            // Return the structured feedback insights.
+            return Ok(new
+            {
+                success = true,
+                response = insights
+            });
+        }
     }
 }

@@ -34,5 +34,11 @@ namespace RestaurantBookingAPI.IServices
             IReadOnlyCollection<string> reviews,
             CancellationToken cancellationToken = default
         );
+
+
+        // Analyses multiple restaurant reviews and identifies positive and negative feedback.
+        Task<ReviewFeedbackInsightsResponse> AnalyzeFeedbackInsightsAsync(
+            IReadOnlyCollection<string> reviews,
+            CancellationToken cancellationToken = default);
     }
 }
